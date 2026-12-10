@@ -16,7 +16,15 @@ class LeetCodeSubmissionProvider extends LeetCodeWebview {
         this.result = this.parseResult(resultString);
         // The CLI prefixes the first line with ✔/√/v on success and ✘/×/x on failure
         const icon: RegExpMatchArray | null = resultString.match(/^  ([√×✔✘vx]) /m);
-        this.accepted = icon !== null && "√✔v".includes(icon[1]);
+        // Test runs can come back "Accepted" with a wrong answer, so require every case to match
+        // ponytail: exact string match, so "any order" problems show red on a correct answer
+        const expected: string[] | undefined = this.result["Expected Answer"];
+        const outputKey: string | undefined = Object.keys(this.result).find((k: string) => k.startsWith("Output"));
+        const allCasesPass: boolean = !expected || (outputKey !== undefined && this.result[outputKey].join("\n") === expected.join("\n"));
+        if (!allCasesPass && this.result.messages[0] === "Finished") {
+            this.result.messages[0] = "Wrong Answer";
+        }
+        this.accepted = icon !== null && "√✔v".includes(icon[1]) && allCasesPass;
         this.showWebviewInternal();
         this.showKeybindingsHint();
     }
