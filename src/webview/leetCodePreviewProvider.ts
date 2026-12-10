@@ -256,9 +256,9 @@ class LeetCodePreviewProvider extends LeetCodeWebview {
             </head>
             <body>
                 ${head}
-                ${info}
                 ${body}
                 <hr />
+                ${info}
                 ${tags}
                 ${companies}
                 ${links}
